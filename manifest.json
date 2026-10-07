@@ -1,7 +1,7 @@
 {
   "name": "Registo Diário",
   "short_name": "Registo",
-  "description": "Registo diário de remanescentes e fim de stock",
+  "description": "Registo diário de remanescentes, fim de stock e retiradas de armazém",
   "start_url": "/lounge/index.html",
   "scope": "/lounge/",
   "display": "standalone",

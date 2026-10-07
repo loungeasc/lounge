@@ -26,7 +26,7 @@
     .reg-main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
     .reg-tabs-label { font-size: 13px; font-weight: 600; color: var(--color-text-muted);
       margin: 0 0 8px; letter-spacing: .02em; }
-    .reg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 22px;
+    .reg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-bottom: 22px;
       background: var(--color-surface); border: 1px solid var(--color-border);
       border-radius: 12px; padding: 5px; box-shadow: 0 1px 3px rgba(15,40,60,.06); }
     .reg-tab {
@@ -44,6 +44,7 @@
     }
     .reg-row .reg-field { flex: 1; min-width: 140px; }
     .reg-row .reg-field input[type="number"] { width: 100% !important; }
+    @media (max-width: 520px) { .reg-tab { font-size: 13.5px; padding: 11px 6px; line-height: 1.25; } }
     .reg-panel { display: none; }
     .reg-panel.active { display: block; }
     .reg-card {
@@ -97,6 +98,26 @@
     }
     .empty-note { font-size: 13.5px; color: var(--color-text-muted); }
   
+    /* ── Retirada de armazém (contingência) ── */
+    .ret-aviso { font-size: 13px; color: var(--color-text-muted); background: var(--color-bg);
+      border: 1px dashed var(--color-border); border-radius: 8px; padding: 10px 12px; margin: 0 0 16px; line-height: 1.5; }
+    .ret-lista { max-height: 280px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 10px;
+      background: var(--color-surface); margin-top: 8px; -webkit-overflow-scrolling: touch; }
+    .ret-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%;
+      padding: 12px 12px; border: none; border-bottom: 1px solid var(--color-border); background: none;
+      text-align: left; font-size: 14.5px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+    .ret-item:last-child { border-bottom: none; }
+    .ret-item:active, .ret-item:hover { background: var(--color-primary-tint); }
+    .ret-item .st { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted); white-space: nowrap; }
+    .ret-sel { display: none; border: 2px solid var(--color-primary); border-radius: 10px; padding: 12px 14px;
+      background: var(--color-primary-tint); margin: 4px 0 18px; }
+    .ret-sel.show { display: block; }
+    .ret-sel .nome { font-weight: 700; font-size: 15px; color: var(--color-primary-darker); }
+    .ret-sel .info { font-size: 13px; color: var(--color-text-muted); margin-top: 3px; }
+    .ret-sel .trocar { float: right; border: none; background: none; color: var(--color-primary);
+      font-weight: 600; font-size: 13px; cursor: pointer; padding: 0 0 0 10px; }
+    .ret-unid { font-size: 13px; color: var(--color-text-muted); margin-top: 4px; }
+
     /* Campo obrigatório */
     .obrig { color: #b3261e; font-weight: 700; }
     .reg-field input.campo-erro {
@@ -135,6 +156,7 @@
     <div class="reg-tabs">
       <button class="reg-tab active" data-panel="panel-rem">Remanescentes do dia</button>
       <button class="reg-tab" data-panel="panel-oos">Fim de Stock</button>
+      <button class="reg-tab" data-panel="panel-ret">Retirada Armazém</button>
     </div>
 
     <!-- ══ Remanescentes ══ -->
@@ -189,6 +211,51 @@
         <div class="oos-list">
           <h3>Registos do dia selecionado</h3>
           <div id="oos-items"><p class="empty-note">—</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ Retirada de armazém (contingência) ══ -->
+    <section id="panel-ret" class="reg-panel">
+      <div class="reg-card">
+        <p class="ret-aviso">📦 Usa esta opção só quando, em <b>contingência</b>, tiveres de ir buscar um produto ao armazém. A quantidade é descontada do stock e fica registada no histórico do Armazém.</p>
+
+        <div class="reg-field" style="margin-bottom:6px">
+          <label for="ret-busca">Artigo <span class="obrig">*</span></label>
+          <input type="search" id="ret-busca" placeholder="Procurar artigo…" autocomplete="off" />
+        </div>
+        <div class="ret-lista" id="ret-lista"><p class="empty-note" style="padding:12px">A carregar artigos…</p></div>
+        <div class="ret-sel" id="ret-sel">
+          <button type="button" class="trocar" id="ret-trocar">Trocar</button>
+          <div class="nome" id="ret-sel-nome">—</div>
+          <div class="info" id="ret-sel-info">—</div>
+        </div>
+
+        <div class="reg-row">
+          <div class="reg-field" style="max-width:170px">
+            <label for="ret-qty">Quantidade <span class="obrig">*</span></label>
+            <input type="number" id="ret-qty" min="1" max="100" step="1" inputmode="numeric" placeholder="0" />
+            <div class="ret-unid" id="ret-unid"></div>
+          </div>
+          <div class="reg-field" style="flex:1;min-width:180px">
+            <label for="ret-quem">Retirado por <span class="obrig">*</span></label>
+            <input type="text" id="ret-quem" placeholder="Nome e apelido" autocomplete="name" />
+          </div>
+        </div>
+        <div class="reg-row">
+          <div class="reg-field" style="flex:1">
+            <label for="ret-obs">Motivo (opcional)</label>
+            <textarea id="ret-obs" rows="2" maxlength="200" placeholder="Ex.: fim de stock no buffet"></textarea>
+          </div>
+        </div>
+        <div class="save-bar">
+          <button class="btn-primary" id="ret-save">Registar retirada</button>
+          <span class="save-msg" id="ret-msg"></span>
+        </div>
+
+        <div class="oos-list">
+          <h3>Retiradas de contingência · últimos 7 dias</h3>
+          <div id="ret-recentes"><p class="empty-note">—</p></div>
         </div>
       </div>
     </section>
@@ -422,6 +489,127 @@
     }
 
 
+    // ── Retirada de armazém (contingência) ──
+    let RET_PRODUTOS = [];
+    let RET_SEL = null;
+    const escHtml = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fmtQ = (n) => Number(n).toLocaleString('pt-PT', { maximumFractionDigits: 2 });
+
+    async function loadRetProdutos() {
+      const { data, error } = await supabaseClient.rpc('contingencia_produtos');
+      if (error) { document.getElementById('ret-lista').innerHTML = '<p class="empty-note" style="padding:12px">Sem acesso aos artigos do armazém.</p>'; throw error; }
+      RET_PRODUTOS = data || [];
+      if (RET_SEL) RET_SEL = RET_PRODUTOS.find((p) => p.id === RET_SEL.id) || null;
+      renderRetLista();
+      renderRetSel();
+    }
+
+    function renderRetLista() {
+      const lista = document.getElementById('ret-lista');
+      const termo = document.getElementById('ret-busca').value.trim().toLowerCase();
+      const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      const filtro = termo ? RET_PRODUTOS.filter((p) => norm(p.artigo).includes(norm(termo))) : RET_PRODUTOS;
+      if (!filtro.length) { lista.innerHTML = '<p class="empty-note" style="padding:12px">Nenhum artigo encontrado.</p>'; return; }
+      lista.innerHTML = filtro.slice(0, 80).map((p) =>
+        `<button type="button" class="ret-item" data-id="${p.id}"><span>${escHtml(p.artigo)}</span><span class="st">${fmtQ(p.qty_stock)} ${escHtml(p.unidade || '')}</span></button>`
+      ).join('');
+      lista.querySelectorAll('.ret-item').forEach((b) => b.addEventListener('click', () => {
+        RET_SEL = RET_PRODUTOS.find((p) => String(p.id) === b.dataset.id) || null;
+        renderRetSel();
+        document.getElementById('ret-qty').focus();
+      }));
+    }
+
+    function renderRetSel() {
+      const box = document.getElementById('ret-sel');
+      const lista = document.getElementById('ret-lista');
+      const busca = document.getElementById('ret-busca');
+      if (!RET_SEL) {
+        box.classList.remove('show'); lista.style.display = ''; busca.parentElement.style.display = '';
+        document.getElementById('ret-unid').textContent = '';
+        return;
+      }
+      document.getElementById('ret-sel-nome').textContent = RET_SEL.artigo;
+      document.getElementById('ret-sel-info').textContent =
+        'Em stock: ' + fmtQ(RET_SEL.qty_stock) + ' ' + (RET_SEL.unidade || '') + (RET_SEL.fornecedor ? ' · ' + RET_SEL.fornecedor : '');
+      document.getElementById('ret-unid').textContent = RET_SEL.unidade ? 'em ' + RET_SEL.unidade : '';
+      document.getElementById('ret-qty').max = Math.min(100, Number(RET_SEL.qty_stock));
+      box.classList.add('show'); lista.style.display = 'none'; busca.parentElement.style.display = 'none';
+    }
+
+    async function loadRetRecentes() {
+      const wrap = document.getElementById('ret-recentes');
+      const { data, error } = await supabaseClient.rpc('contingencia_recentes', { p_dias: 7 });
+      if (error) { wrap.innerHTML = '<p class="empty-note">Erro ao carregar.</p>'; return; }
+      if (!data || !data.length) { wrap.innerHTML = '<p class="empty-note">Sem retiradas nos últimos 7 dias.</p>'; return; }
+      wrap.innerHTML = data.map((r) => {
+        const d = new Date(r.ts);
+        const quando = d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+        return `<div class="oos-item">
+           <span class="hora">${quando}</span>
+           <span class="prod">${fmtQ(r.qty)} ${escHtml(r.unidade || '')} · ${escHtml(r.artigo)}</span>
+           <span class="coment">${escHtml(r.utilizador || '')}${r.obs ? ' — ' + escHtml(r.obs) : ''}</span>
+         </div>`;
+      }).join('');
+    }
+
+    async function saveRetirada() {
+      const btn = document.getElementById('ret-save');
+      const msg = document.getElementById('ret-msg');
+      const qtyEl = document.getElementById('ret-qty');
+      const quemEl = document.getElementById('ret-quem');
+      const qty = Number(qtyEl.value);
+      const quem = quemEl.value.trim();
+      const obs = document.getElementById('ret-obs').value.trim();
+      msg.textContent = ''; msg.className = 'save-msg';
+
+      if (!RET_SEL) { showOk('Falta o artigo', 'Procura e escolhe o artigo que vais retirar.', { aviso: true, aoFechar: () => document.getElementById('ret-busca').focus() }); return; }
+      if (!qtyEl.value || !Number.isInteger(qty) || qty <= 0) {
+        qtyEl.classList.add('campo-erro');
+        showOk('Quantidade em falta', 'Indica quantas ' + (RET_SEL.unidade || 'unidades') + ' vais retirar (número inteiro).', { aviso: true, aoFechar: () => qtyEl.focus() });
+        return;
+      }
+      if (qty > Number(RET_SEL.qty_stock)) {
+        qtyEl.classList.add('campo-erro');
+        showOk('Stock insuficiente', 'Só há ' + fmtQ(RET_SEL.qty_stock) + ' ' + (RET_SEL.unidade || '') + ' em stock.', { aviso: true, aoFechar: () => qtyEl.focus() });
+        return;
+      }
+      if (quem.split(/\s+/).filter(Boolean).length < 2) {
+        quemEl.classList.add('campo-erro');
+        showOk('Quem retirou?', 'Indica o nome e apelido de quem está a retirar o produto.', { aviso: true, aoFechar: () => quemEl.focus() });
+        return;
+      }
+      const restante = Number(RET_SEL.qty_stock) - qty;
+      if (!confirm('Confirmas a retirada?\n\n' + qty + ' ' + (RET_SEL.unidade || '') + ' de ' + RET_SEL.artigo +
+                   '\nRetirado por: ' + quem + '\n\nO stock do armazém passa de ' + fmtQ(RET_SEL.qty_stock) + ' para ' + fmtQ(restante) + '.')) return;
+
+      btn.disabled = true; msg.textContent = 'A registar…';
+      const { data, error } = await supabaseClient.rpc('retirada_contingencia', {
+        p_produto_id: RET_SEL.id, p_qty: qty, p_obs: obs || null, p_quem: quem,
+      });
+      btn.disabled = false;
+      if (error) {
+        console.error(error);
+        msg.textContent = 'Erro ao registar.'; msg.className = 'save-msg err';
+        showOk('Não foi possível registar', (error.message || '').replace(/^.*?:\s*/, '') || 'Tenta novamente.', { aviso: true });
+        loadRetProdutos().catch(() => {});
+        return;
+      }
+      const r = (data && data[0]) || {};
+      msg.textContent = '✓ Registado.'; msg.className = 'save-msg ok';
+      showOk('Retirada registada', qty + ' ' + (r.unidade || RET_SEL.unidade || '') + ' de ' + (r.artigo || RET_SEL.artigo) +
+             '. Restam ' + fmtQ(r.stock_novo != null ? r.stock_novo : restante) + ' no armazém.');
+      RET_SEL = null; qtyEl.value = ''; document.getElementById('ret-obs').value = '';
+      document.getElementById('ret-busca').value = '';
+      await loadRetProdutos().catch(() => {});
+      loadRetRecentes();
+    }
+
+    document.addEventListener('input', (ev) => {
+      if (ev.target.id === 'ret-qty' || ev.target.id === 'ret-quem') ev.target.classList.remove('campo-erro');
+      if (ev.target.id === 'ret-busca') renderRetLista();
+    });
+
     // ── Popup de confirmação ──
     let OK_AO_FECHAR = null;
     function showOk(titulo, texto, opts) {
@@ -461,6 +649,14 @@
       showOkInit();
       document.getElementById('rem-save').addEventListener('click', saveDia);
       document.getElementById('oos-save').addEventListener('click', saveOOS);
+      // Retirada de armazém — carregamento independente (uma falha aqui não afeta os outros registos)
+      // 'Retirado por' fica vazio de propósito: a conta da app é partilhada e o nome tem de ser de quem retira
+      document.getElementById('ret-save').addEventListener('click', saveRetirada);
+      document.getElementById('ret-trocar').addEventListener('click', () => {
+        RET_SEL = null; renderRetSel(); document.getElementById('ret-busca').focus();
+      });
+      loadRetProdutos().catch((e) => console.error(e));
+      loadRetRecentes();
     })();
   </script>
 <script src="assets/account.js"></script>
