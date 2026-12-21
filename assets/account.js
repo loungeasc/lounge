@@ -128,7 +128,7 @@
       try {
         const { error } = await window.supabaseClient.auth.updateUser({ password: p1 });
         if (error) throw error;
-        msg.style.color = '#1a7f37';
+        msg.style.color = '#18703a';
         msg.textContent = '✓ Palavra-passe alterada.';
         setTimeout(() => { overlay.style.display = 'none'; }, 1200);
       } catch (err) {
