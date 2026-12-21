@@ -19,6 +19,9 @@
     .reg-tabs.coz-n5{grid-template-columns:repeat(6,1fr)!important}
     .reg-tabs.coz-n5 .reg-tab{grid-column:span 2}
     .reg-tabs.coz-n5 .reg-tab.ult2{grid-column:span 3}}
+  .reg-tabs{grid-auto-rows:1fr}
+  .reg-tabs .reg-tab{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.2}
+  .reg-tabs .reg-tab[hidden]{display:none}
   .reg-tab .arm-pin{display:inline-block;min-width:19px;height:19px;line-height:19px;border-radius:10px;background:#0b57a4;color:#fff;
     font-size:11.5px;font-weight:700;margin-left:6px;padding:0 5px;vertical-align:1px}
   .reg-tab.active .arm-pin{background:#fff;color:var(--color-primary)}
